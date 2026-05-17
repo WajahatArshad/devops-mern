@@ -1,0 +1,106 @@
+name: Infrastructure Deploy
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+      - dev
+    paths:
+      - 'docker-compose.*.yml'
+      - 'nginx/**'
+      - 'monitoring/**'
+      - 'scripts/**'
+      - '.github/workflows/deploy.yml'
+
+jobs:
+  validate:
+    name: Validate Configuration
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          submodules: recursive
+
+      - name: Validate docker-compose files
+        run: |
+          docker-compose -f docker-compose.dev.yml config > /dev/null
+          docker-compose -f docker-compose.staging.yml config > /dev/null
+          docker-compose -f docker-compose.prod.yml config > /dev/null
+
+      - name: Check scripts
+        run: |
+          bash -n scripts/backup.sh
+          bash -n scripts/restore.sh
+          bash -n scripts/healthcheck.sh
+
+  deploy:
+    name: Deploy to WSL
+    runs-on: self-hosted
+    needs: validate
+    if: github.event_name == 'push'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          submodules: recursive
+
+      - name: Determine environment
+        id: env
+        run: |
+          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
+            echo "environment=prod" >> $GITHUB_OUTPUT
+            echo "compose_file=docker-compose.prod.yml" >> $GITHUB_OUTPUT
+          elif [ "${{ github.ref }}" == "refs/heads/staging" ]; then
+            echo "environment=staging" >> $GITHUB_OUTPUT
+            echo "compose_file=docker-compose.staging.yml" >> $GITHUB_OUTPUT
+          else
+            echo "environment=dev" >> $GITHUB_OUTPUT
+            echo "compose_file=docker-compose.dev.yml" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Deploy services
+        run: |
+          docker-compose -f ${{ steps.env.outputs.compose_file }} up -d
+
+      - name: Wait for services
+        run: sleep 10
+
+      - name: Run health checks
+        run: bash scripts/healthcheck.sh ${{ steps.env.outputs.environment }}
+
+      - name: Verify deployment
+        run: |
+          echo "Deployment to ${{ steps.env.outputs.environment }} complete"
+          docker ps --filter "label=environment=${{ steps.env.outputs.environment }}"
+
+  rollback:
+    name: Rollback on Failure
+    runs-on: self-hosted
+    needs: deploy
+    if: failure()
+
+    steps:
+      - name: Get previous version
+        run: echo "Rolling back to previous version..."
+
+      - name: Restore from backup
+        run: echo "Restore process would be initiated here"
+
+  notify:
+    name: Notify Status
+    runs-on: ubuntu-latest
+    needs: [deploy]
+    if: always()
+
+    steps:
+      - name: Deployment status
+        run: |
+          if [ "${{ needs.deploy.result }}" == "success" ]; then
+            echo "✅ Deployment successful"
+          else
+            echo "❌ Deployment failed"
+          fi

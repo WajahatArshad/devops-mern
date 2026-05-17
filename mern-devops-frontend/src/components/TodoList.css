@@ -1,0 +1,33 @@
+.todo-list {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.todo-list h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-size: 16px;
+  color: #1f2937;
+}
+
+.todo-list.loading,
+.todo-list.error,
+.todo-list.empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: #6b7280;
+}
+
+.todo-list.error {
+  background-color: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.todo-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

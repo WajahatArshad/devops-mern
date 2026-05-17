@@ -1,0 +1,11 @@
+export BANK = \
+	node_modules/ \
+	dist/ \
+	coverage/ \
+	.DS_Store \
+	*.log \
+	.env.local \
+	.env.*.local
+
+.gitignore: $(BANK)
+	echo $(BANK) | tr ' ' '\n' > .gitignore

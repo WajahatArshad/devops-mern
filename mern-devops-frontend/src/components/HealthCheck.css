@@ -1,0 +1,86 @@
+.health-check {
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border-left: 4px solid;
+}
+
+.health-healthy {
+  background-color: #f0fdf4;
+  border-left-color: #22c55e;
+}
+
+.health-warning {
+  background-color: #fffbeb;
+  border-left-color: #f59e0b;
+}
+
+.health-unhealthy {
+  background-color: #fef2f2;
+  border-left-color: #ef4444;
+}
+
+.health-loading {
+  background-color: #f3f4f6;
+  border-left-color: #6b7280;
+}
+
+.health-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.health-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.health-indicator {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+.health-indicator.healthy {
+  background-color: #22c55e;
+}
+
+.health-indicator.warning {
+  background-color: #f59e0b;
+}
+
+.health-indicator.unhealthy {
+  background-color: #ef4444;
+}
+
+.health-indicator.loading {
+  background-color: #6b7280;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.health-message {
+  margin: 8px 0 4px 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.health-timestamp {
+  margin: 0;
+  font-size: 12px;
+  color: #6b7280;
+}
